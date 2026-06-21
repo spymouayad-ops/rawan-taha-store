@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم — Rawan Taha</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #fbf8f4;
+            color: #2c2420;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ───────── الشريط الجانبي ───────── */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background: linear-gradient(165deg, #3d2f28 0%, #2c2420 100%);
+            color: #f8f3ed;
+            display: flex;
+            flex-direction: column;
+            padding: 1.75rem 1.25rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(184,150,92,0.2);
+            margin-bottom: 1.5rem;
+        }
+        .brand-mark {
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #c9968e, #b8965c);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .brand-text { line-height: 1.25; }
+        .brand-text strong { display: block; font-size: 0.95rem; font-weight: 900; letter-spacing: 0.03em; }
+        .brand-text span { display: block; font-size: 0.66rem; color: #c9968e; letter-spacing: 0.08em; }
+
+        .nav-section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            color: #8a7a70;
+            margin: 1.1rem 0.5rem 0.5rem;
+            text-transform: uppercase;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.7rem 0.85rem;
+            border-radius: 12px;
+            color: rgba(248,243,237,0.78);
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+        }
+        .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+        .nav-item.active { background: linear-gradient(135deg, rgba(201,150,142,0.18), rgba(184,150,92,0.18)); color: #f8f3ed; box-shadow: inset 0 0 0 1px rgba(184,150,92,0.3); }
+        .nav-item .nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+        .nav-item .nav-badge {
+            margin-right: auto;
+            background: #b8965c;
+            color: #2c2420;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 0.1rem 0.45rem;
+            border-radius: 20px;
+            min-width: 18px;
+            text-align: center;
+        }
+
+        .sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid rgba(184,150,92,0.2); }
+        .sidebar-link {
+            display: flex; align-items: center; gap: 0.6rem;
+            font-size: 0.78rem; font-weight: 700;
+            padding: 0.65rem 0.85rem;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+        .sidebar-link.view { color: #d4b07a; background: rgba(184,150,92,0.1); }
+        .sidebar-link.view:hover { background: rgba(184,150,92,0.2); }
+        .sidebar-link.logout { color: #e8a39a; background: rgba(201,150,142,0.1); }
+        .sidebar-link.logout:hover { background: rgba(201,150,142,0.2); }
+
+        /* ───────── المحتوى الرئيسي ───────── */
+        .main {
+            flex: 1;
+            padding: 2rem 2.5rem 4rem;
+            max-width: 1400px;
+        }
+        .page-header { margin-bottom: 2rem; }
+        .page-eyebrow { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; color: #b8965c; text-transform: uppercase; }
+        .page-title { font-size: 1.8rem; font-weight: 900; color: #2c2420; margin-top: 0.3rem; }
+        .page-desc { font-size: 0.85rem; color: #8a7a70; margin-top: 0.4rem; }
+
+        .room { display: none; }
+        .room.active { display: block; animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ───────── شبكة غرفة الهوية ───────── */
+        .identity-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 1.75rem; align-items: start; }
+        @media (max-width: 980px) { .identity-grid { grid-template-columns: 1fr; } }
+
+        .card {
+            background: #fff;
+            border: 1px solid #ece2d6;
+            border-radius: 22px;
+            padding: 1.75rem;
+            box-shadow: 0 8px 30px rgba(44,36,32,0.04);
+        }
+        .card-title { font-size: 0.95rem; font-weight: 800; color: #2c2420; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+        .field-label { display: block; font-size: 0.72rem; font-weight: 700; color: #6b5d54; margin-bottom: 0.4rem; }
+        .field-group { margin-bottom: 1.1rem; }
+
+        input[type="text"], input[type="number"], input[type="url"], input[type="tel"], textarea, select {
+            width: 100%;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.86rem;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #e6dccf;
+            border-radius: 12px;
+            background: #fdfbf9;
+            color: #2c2420;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, textarea:focus, select:focus { border-color: #b8965c; box-shadow: 0 0 0 3px rgba(184,150,92,0.12); background: #fff; }
+        textarea { resize: vertical; min-height: 80px; }
+
+        .file-drop {
+            border: 1.5px dashed #d9cbb8;
+            border-radius: 14px;
+            padding: 1rem;
+            background: #fdfbf9;
+            font-size: 0.78rem;
+            color: #8a7a70;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .file-drop:hover { border-color: #b8965c; background: #fbf6ee; }
+        .file-drop input { display: none; }
+        .file-drop .icon { font-size: 1.2rem; }
+        .file-drop .txt b { color: #2c2420; display: block; font-size: 0.8rem; }
+
+        .btn {
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 0.85rem 1.4rem;
+            border-radius: 13px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: linear-gradient(135deg, #9d6d67, #b8965c); color: #fff; box-shadow: 0 10px 24px rgba(157,109,103,0.28); width: 100%; }
+        .btn-success { background: linear-gradient(135deg, #4f9d7a, #6fb892); color: #fff; box-shadow: 0 10px 24px rgba(79,157,122,0.25); width: 100%; }
+        .btn-ghost-danger { background: #fbeae8; color: #9d3a30; }
+        .btn-ghost-danger:hover { background: #f6d9d5; }
+        .btn-ghost-success { background: #e3f3ec; color: #1f7a52; }
+        .btn-ghost-success:hover { background: #d2ecdf; }
+        .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.72rem; border-radius: 9px; }
+
+        /* ───────── معاينة مباشرة (العنصر المميز) ───────── */
+        .preview-pane {
+            position: sticky;
+            top: 1.5rem;
+        }
+        .preview-frame {
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(160deg, #1c120e 0%, #2c1e18 60%, #140c08 100%);
+            position: relative;
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(44,36,32,0.25);
+        }
+        .preview-frame::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(160deg, rgba(28,18,14,0.6) 0%, rgba(44,30,24,0.45) 50%, rgba(20,12,8,0.7) 100%);
+            z-index: 1;
+        }
+        .preview-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }
+        .preview-top-label {
+            position: relative; z-index: 2;
+            font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase;
+            color: rgba(248,243,237,0.5); padding: 0.85rem 1.25rem 0;
+        }
+        .preview-content { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 1.5rem 2rem; gap: 0.6rem; }
+        .preview-name { font-size: 1.4rem; font-weight: 900; color: #f8f3ed; letter-spacing: 0.04em; }
+        .preview-name .accent { color: #d4b07a; }
+        .preview-tagline { font-size: 0.68rem; color: #e8c5bf; letter-spacing: 0.08em; }
+        .preview-hero-card {
+            margin-top: 0.75rem;
+            width: 130px; height: 130px;
+            border-radius: 16px;
+            border: 1px solid rgba(201,150,142,0.3);
+            background: rgba(255,255,255,0.07);
+            overflow: hidden;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .preview-hero-card img { width: 100%; height: 100%; object-fit: cover; }
+        .preview-hero-card .placeholder { font-size: 1.8rem; opacity: 0.4; }
+        .preview-social { position: relative; z-index: 2; display: flex; gap: 0.5rem; padding: 0 1.5rem 1.25rem; }
+        .preview-social a {
+            font-size: 0.66rem; color: rgba(248,243,237,0.65);
+            background: rgba(255,255,255,0.06); padding: 0.3rem 0.65rem;
+            border-radius: 20px; text-decoration: none;
+        }
+        .preview-note { font-size: 0.72rem; color: #a89a8c; margin-top: 0.9rem; text-align: center; }
+
+        /* ───────── الجداول ───────── */
+        .table-wrap { border: 1px solid #ece2d6; border-radius: 16px; overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+        thead { background: #fbf6ee; }
+        th { text-align: right; padding: 0.85rem 1rem; font-size: 0.72rem; font-weight: 800; color: #8a7a70; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1px solid #ece2d6; }
+        td { padding: 0.85rem 1rem; border-bottom: 1px solid #f3ece2; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #fdfbf9; }
+        .prod-thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 10px; border: 1px solid #ece2d6; }
+        .prod-name { font-weight: 700; color: #2c2420; }
+        .prod-price { font-weight: 800; color: #9d6d67; }
+
+        .status-pill { padding: 0.3rem 0.75rem; border-radius: 20px; font-size: 0.7rem; font-weight: 800; display: inline-block; }
+        .status-pending { background: #fbf0d9; color: #92671a; }
+        .status-confirmed { background: #e3f3ec; color: #1f7a52; }
+
+        .empty-row { text-align: center; padding: 2.5rem 1rem; color: #b3a596; font-size: 0.82rem; }
+
+        .order-cell-name { font-weight: 700; color: #2c2420; }
+        .order-cell-sub { color: #8a7a70; font-size: 0.74rem; }
+        .order-cell-product { font-weight: 700; color: #2c2420; }
+        .order-cell-meta { color: #9d6d67; font-size: 0.74rem; }
+        .actions-cell { display: flex; gap: 0.4rem; justify-content: flex-start; }
+
+        .section-gap { margin-top: 1.75rem; }
+
+        .toast {
+            position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #2c2420; color: #f8f3ed; padding: 0.85rem 1.5rem; border-radius: 14px;
+            font-size: 0.82rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+            opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 100;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+
+        /* ───────── الجوال ───────── */
+        .mobile-topbar { display: none; }
+        @media (max-width: 880px) {
+            body { flex-direction: column; }
+            .sidebar { position: fixed; right: -280px; top: 0; height: 100vh; width: 260px; z-index: 60; transition: right 0.3s; box-shadow: 0 0 40px rgba(0,0,0,0.3); }
+            .sidebar.open { right: 0; }
+            .mobile-topbar {
+                display: flex; align-items: center; justify-content: space-between;
+                background: #2c2420; color: #f8f3ed; padding: 1rem 1.25rem; position: sticky; top: 0; z-index: 50;
+            }
+            .mobile-topbar button { background: none; border: none; color: #f8f3ed; font-size: 1.3rem; cursor: pointer; }
+            .main { padding: 1.5rem 1.1rem 3rem; }
+            .identity-grid { grid-template-columns: 1fr; }
+            .field-row { grid-template-columns: 1fr; }
+            .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 55; }
+            .overlay.show { display: block; }
+            .table-wrap { overflow-x: auto; }
+            table { min-width: 560px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-topbar">
+        <button onclick="toggleSidebar()">☰</button>
+        <strong style="font-size:0.9rem;">لوحة التحكم</strong>
+        <span style="width:1.3rem;"></span>
+    </div>
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">👑</div>
+            <div class="brand-text">
+                <strong>RAWAN TAHA</strong>
+                <span>لوحة التحكم</span>
+            </div>
+        </div>
+
+        <p class="nav-section-label">إدارة المتجر</p>
+        <button class="nav-item active" data-room="identity" onclick="showRoom('identity')">
+            <span class="nav-icon">✨</span> الهوية والمظهر
+        </button>
+        <button class="nav-item" data-room="products" onclick="showRoom('products')">
+            <span class="nav-icon">👗</span> القطع المعروضة
+            <span class="nav-badge" id="sideProdCount">0</span>
+        </button>
+        <button class="nav-item" data-room="orders" onclick="showRoom('orders')">
+            <span class="nav-icon">📦</span> الطلبات
+            <span class="nav-badge" id="sideOrderCount">0</span>
+        </button>
+
+        <div class="sidebar-foot">
+            <a href="/" target="_blank" class="sidebar-link view">👀 عرض الموقع</a>
+            <a href="/admin/logout" class="sidebar-link logout">↩ تسجيل خروج</a>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <!-- ═══════════ غرفة الهوية والمظهر ═══════════ -->
+        <section class="room active" id="room-identity">
+            <div class="page-header">
+                <p class="page-eyebrow">المظهر العام</p>
+                <h1 class="page-title">الهوية والمظهر</h1>
+                <p class="page-desc">تحكمي بالاسم، الصورة والفيديو الرئيسي، وروابط التواصل الاجتماعي — وشاهدي النتيجة فوراً.</p>
+            </div>
+
+            <div class="identity-grid">
+                <div class="card">
+                    <h3 class="card-title">⚙️ إعدادات الموقع</h3>
+                    <form id="settingsForm" action="/api/settings" method="POST" enctype="multipart/form-data">
+                        <div class="field-group">
+                            <label class="field-label">اسم الموقع (الجزء الأول / الثاني)</label>
+                            <div class="field-row">
+                                <input type="text" name="site_name_part1" id="inpPart1" value="{{ settings.site_name_part1 }}" required>
+                                <input type="text" name="site_name_part2" id="inpPart2" value="{{ settings.site_name_part2 }}" required>
+                            </div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label">🖼️ الصورة الرئيسية (الواجهة)</label>
+                            <label class="file-drop">
+                                <span class="icon">📷</span>
+                                <span class="txt"><b id="imgFileName">اختياري — اضغطي لرفع صورة جديدة</b>يفضّل صورة عالية الجودة بنسبة عرضية رأسية</span>
+                                <input type="file" name="hero_image" id="inpHeroImage" accept="image/*">
+                            </label>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label">🎥 فيديو الخلفية</label>
+                            <label class="file-drop">
+                                <span class="icon">🎬</span>
+                                <span class="txt"><b id="vidFileName">اختياري — اضغطي لرفع فيديو جديد</b>صيغة MP4 يُفضّل أن تكون أقل من دقيقة</span>
+                                <input type="file" name="hero_video" id="inpHeroVideo" accept="video/mp4">
+                            </label>
+                        </div>
+
+                        <div class="field-group" style="border-top:1px solid #f0e8db; padding-top:1.1rem;">
+                            <label class="field-label" style="color:#9d6d67; margin-bottom:0.7rem;">🔗 روابط التواصل الاجتماعي</label>
+                            <div style="display:flex; flex-direction:column; gap:0.6rem;">
+                                <input type="url" name="whatsapp" id="inpWhatsapp" value="{{ settings.whatsapp }}" placeholder="رابط الواتساب">
+                                <input type="url" name="instagram" id="inpInstagram" value="{{ settings.instagram }}" placeholder="رابط الإنستغرام">
+                                <input type="url" name="tiktok" id="inpTiktok" value="{{ settings.tiktok }}" placeholder="رابط التيك توك">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary section-gap">حفظ وتحديث هوية الموقع</button>
+                    </form>
+                </div>
+
+                <div class="preview-pane">
+                    <div class="preview-frame">
+                        <img class="preview-bg-img" id="previewHeroImg" src="{{ settings.hero_image }}" alt="">
+                        <p class="preview-top-label">معاينة مباشرة · الواجهة الرئيسية</p>
+                        <div class="preview-content">
+                            <div class="preview-name">
+                                <span id="previewPart1">{{ settings.site_name_part1 }}</span>
+                                <span class="accent" id="previewPart2">{{ settings.site_name_part2 }}</span>
+                            </div>
+                            <span class="preview-tagline">الأناقة المحتشمة</span>
+                        </div>
+                        <div class="preview-social">
+                            <a href="#">💬 واتساب</a>
+                            <a href="#">📸 إنستغرام</a>
+                            <a href="#">🎵 تيك توك</a>
+                        </div>
+                    </div>
+                    <p class="preview-note">هذه معاينة تقريبية لما سيظهر للزبائن في الصفحة الرئيسية</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ غرفة المنتجات ═══════════ -->
+        <section class="room" id="room-products">
+            <div class="page-header">
+                <p class="page-eyebrow">إدارة المخزون</p>
+                <h1 class="page-title">القطع المعروضة</h1>
+                <p class="page-desc">أضيفي قطعاً جديدة للمتجر، وتابعي كل ما هو معروض حالياً.</p>
+            </div>
+
+            <div class="identity-grid" style="grid-template-columns: 0.85fr 1.15fr;">
+                <div class="card">
+                    <h3 class="card-title">➕ إضافة قطعة جديدة</h3>
+                    <form id="prodForm" onsubmit="saveProduct(event)">
+                        <div class="field-group">
+                            <label class="field-label">اسم القطعة</label>
+                            <input type="text" id="name" placeholder="مثال: عباءة، طقم صيفي..." required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">السعر (₪)</label>
+                            <input type="number" id="price" placeholder="350" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">المقاسات</label>
+                            <input type="text" id="sizes" placeholder="S, M, L" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">الألوان المتاحة</label>
+                            <input type="text" id="colors" placeholder="بيج, أسود" required>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">الوصف</label>
+                            <textarea id="desc" placeholder="وصف القطعة والتصميم الفاخر" required></textarea>
+                        </div>
+                        <div class="field-group">
+                            <label class="field-label">صورة القطعة</label>
+                            <label class="file-drop">
+                                <span class="icon">📷</span>
+                                <span class="txt"><b id="prodImgFileName">اضغطي لرفع صورة المنتج</b></span>
+                                <input type="file" id="image" accept="image/*">
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-success">حفظ ونشر القطعة</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">👗 القطع المعروضة حالياً</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr><th>الصورة</th><th>الاسم</th><th>السعر</th><th style="text-align:left;">الإجراءات</th></tr>
+                            </thead>
+                            <tbody id="prodTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══════════ غرفة الطلبات ═══════════ -->
+        <section class="room" id="room-orders">
+            <div class="page-header">
+                <p class="page-eyebrow">متابعة المبيعات</p>
+                <h1 class="page-title">طلبات الزبائن</h1>
+                <p class="page-desc">راجعي الطلبات الواردة، أكدّيها أو احذفيها بعد إتمام التواصل مع الزبون.</p>
+            </div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>بيانات الزبون</th>
+                                <th>تفاصيل القطعة</th>
+                                <th>حالة الطلب</th>
+                                <th style="text-align:left;">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ───────── التنقل بين الغرف ─────────
+        function showRoom(room) {
+            document.querySelectorAll('.room').forEach(r => r.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('room-' + room).classList.add('active');
+            document.querySelector(`.nav-item[data-room="${room}"]`).classList.add('active');
+            if (window.innerWidth <= 880) toggleSidebar(true);
+        }
+        function toggleSidebar(forceClose) {
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('overlay');
+            if (forceClose) { sb.classList.remove('open'); ov.classList.remove('show'); return; }
+            sb.classList.toggle('open');
+            ov.classList.toggle('show');
+        }
+
+        // ───────── معاينة مباشرة عند الكتابة ─────────
+        document.getElementById('inpPart1').addEventListener('input', e => document.getElementById('previewPart1').textContent = e.target.value);
+        document.getElementById('inpPart2').addEventListener('input', e => document.getElementById('previewPart2').textContent = e.target.value);
+        document.getElementById('inpHeroImage').addEventListener('change', e => {
+            const file = e.target.files[0];
+            document.getElementById('imgFileName').textContent = file ? `تم اختيار: ${file.name}` : 'اختياري — اضغطي لرفع صورة جديدة';
+            if (file) {
+                document.getElementById('previewHeroImg').src = URL.createObjectURL(file);
+            }
+        });
+        document.getElementById('inpHeroVideo').addEventListener('change', e => {
+            const file = e.target.files[0];
+            document.getElementById('vidFileName').textContent = file ? `تم اختيار: ${file.name}` : 'اختياري — اضغطي لرفع فيديو جديد';
+        });
+        document.getElementById('image').addEventListener('change', e => {
+            const file = e.target.files[0];
+            document.getElementById('prodImgFileName').textContent = file ? `تم اختيار: ${file.name}` : 'اضغطي لرفع صورة المنتج';
+        });
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2600);
+        }
+
+        // ───────── تحميل بيانات المنتجات والطلبات ─────────
+        async function loadAdminData() {
+            const resP = await fetch('/api/products'); const products = await resP.json();
+            document.getElementById('sideProdCount').textContent = products.length;
+            document.getElementById('prodTable').innerHTML = products.length === 0
+                ? `<tr><td colspan="4" class="empty-row">لا توجد قطع مضافة بعد — أضيفي أول قطعة من النموذج المجاور.</td></tr>`
+                : products.map(p => `
+                <tr>
+                    <td><img src="${p.image}" class="prod-thumb"></td>
+                    <td class="prod-name">${p.name}</td>
+                    <td class="prod-price">${p.price} ₪</td>
+                    <td style="text-align:left;">
+                        <button onclick="deleteProduct(${p.id})" class="btn btn-sm btn-ghost-danger">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const resO = await fetch('/api/orders'); const orders = await resO.json();
+            document.getElementById('sideOrderCount').textContent = orders.filter(o => !o.status.includes('تأكيد')).length;
+            const orderTable = document.getElementById('orderTable');
+            if (orders.length === 0) {
+                orderTable.innerHTML = `<tr><td colspan="4" class="empty-row">لا توجد طلبات جديدة بعد.</td></tr>`;
+                return;
+            }
+            orderTable.innerHTML = orders.map(o => {
+                const isConfirmed = o.status.includes('تأكيد');
+                const badgeClass = isConfirmed ? 'status-confirmed' : 'status-pending';
+                return `
+                <tr>
+                    <td><span class="order-cell-name">${o.customer_name}</span><br><span class="order-cell-sub">${o.customer_phone} · ${o.customer_location}</span></td>
+                    <td><span class="order-cell-product">${o.product_name}</span><br><span class="order-cell-meta">اللون: ${o.color} · المقاس: ${o.size}</span></td>
+                    <td><span class="status-pill ${badgeClass}">${o.status}</span></td>
+                    <td>
+                        <div class="actions-cell">
+                            ${!isConfirmed ? `<button onclick="confirmOrder(${o.id})" class="btn btn-sm btn-ghost-success">🟢 تأكيد</button>` : ''}
+                            <button onclick="deleteOrder(${o.id})" class="btn btn-sm btn-ghost-danger">🔴 حذف</button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        async function confirmOrder(id) {
+            const res = await fetch(`/api/orders/${id}/confirm`, { method: 'POST' });
+            if (res.ok) { showToast('✅ تم تأكيد الطلب'); loadAdminData(); }
+            else { showToast('⚠️ حدث خطأ أثناء تأكيد الطلب'); }
+        }
+
+        async function deleteOrder(id) {
+            if (!confirm("هل أنتِ متأكدة من رغبتكِ في حذف هذا الطلب نهائياً؟")) return;
+            const res = await fetch(`/api/orders/${id}`, { method: 'DELETE' });
+            if (res.ok) { showToast('🗑️ تم حذف الطلب'); loadAdminData(); }
+            else { showToast('⚠️ حدث خطأ أثناء حذف الطلب'); }
+        }
+
+        async function saveProduct(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('name', document.getElementById('name').value);
+            formData.append('price', document.getElementById('price').value);
+            formData.append('sizes', document.getElementById('sizes').value);
+            formData.append('colors', document.getElementById('colors').value);
+            formData.append('desc', document.getElementById('desc').value);
+            if (document.getElementById('image').files[0]) formData.append('image', document.getElementById('image').files[0]);
+
+            await fetch('/api/products', { method: 'POST', body: formData });
+            showToast('✅ تم إضافة القطعة بنجاح');
+            document.getElementById('prodForm').reset();
+            document.getElementById('prodImgFileName').textContent = 'اضغطي لرفع صورة المنتج';
+            loadAdminData();
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm("حذف هذا المنتج نهائياً؟")) return;
+            await fetch(`/api/products/${id}`, { method: 'DELETE' });
+            showToast('🗑️ تم حذف القطعة');
+            loadAdminData();
+        }
+
+        document.addEventListener("DOMContentLoaded", loadAdminData);
+    </script>
+</body>
+</html>

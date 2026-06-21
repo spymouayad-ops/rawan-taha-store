@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ settings.site_name_part1 }} {{ settings.site_name_part2 }} - متجر الملابس الفاخرة</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="hero-video-wrap">
+    <video autoplay muted loop playsinline preload="metadata" key="{{ settings.hero_video }}">
+        <source src="{{ settings.hero_video }}" type="video/mp4">
+    </video>
+
+    <div id="hero-content" class="flex flex-col min-h-screen">
+        <div class="announcement text-white text-center py-2.5 text-xs font-semibold">
+            ✨ &nbsp; شحن سريع لجميع المناطق &nbsp;•&nbsp; الدفع عند الاستلام بعد معاينة الجودة &nbsp; ✨
+        </div>
+
+        <header class="nav-glass">
+            <div class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+                <a href="/" class="flex flex-col leading-none no-underline">
+                    <span class="text-xl font-black tracking-widest" style="color:#f8f3ed;">{{ settings.site_name_part1 }} <span style="color:#d4b07a">{{ settings.site_name_part2 }}</span></span>
+                    <span class="text-[0.62rem] opacity-75 tracking-[0.22em] mt-1" style="color:#e8c5bf;">الأناقة المحتشمة</span>
+                </a>
+                <nav class="hidden md:flex items-center gap-6">
+                    <a href="#" class="nav-link">الرئيسية</a>
+                    <a href="#products-section" class="nav-link">التشكيلة</a>
+                    <div class="flex items-center gap-3 border-r pr-4 border-white/20">
+                        <a href="{{ settings.whatsapp }}" target="_blank" class="hover:opacity-80">💬 واتساب</a>
+                        <a href="{{ settings.instagram }}" target="_blank" class="hover:opacity-80">📸 إنستغرام</a>
+                        <a href="{{ settings.tiktok }}" target="_blank" class="hover:opacity-80">🎵 تيك توك</a>
+                    </div>
+                </nav>
+                <div class="flex items-center gap-3">
+                    <button class="p-2 text-lg" style="color:#f8f3ed;">🛍️ <span id="cartCount" class="text-xs bg-amber-600 px-1.5 py-0.5 rounded-full text-white font-bold">0</span></button>
+                </div>
+            </div>
+        </header>
+
+        <section class="flex-1 flex items-center px-5 py-12">
+            <div class="max-w-7xl mx-auto w-full flex flex-col md:flex-row items-center justify-between gap-14">
+                <div class="flex-1 space-y-7 text-center md:text-right max-w-xl">
+                    <span class="hero-eyebrow block">وصلنا حديثاً &nbsp;•&nbsp; صيف 2026</span>
+                    <h1 class="hero-heading">اكتشفي أرقى تصاميم<br><span style="color:#d4b07a;">الأناقة المحتشمة</span></h1>
+                    <p class="hero-body max-w-md mx-auto md:mx-0">مجموعات صيفية فاخرة مصممة بعناية فائقة لتمنحكِ إطلالة متميزة وراقية تلفت الأنظار.</p>
+                    <div class="flex flex-wrap gap-4 justify-center md:justify-end pt-2">
+                        <a href="#products-section" class="btn-primary">تصفحي القطع الحالية</a>
+                    </div>
+                </div>
+                <!-- مكان الوردة الأساسي: يعرض الآن الصورة المرفوعة من الأدمن ديناميكياً -->
+                <div class="flex-1 flex justify-center">
+                    <div class="hero-img-card max-w-xs md:max-w-sm w-full p-2 border border-amber-500/30 rounded-2xl bg-black/20 backdrop-blur-md">
+                        <img src="{{ settings.hero_image }}" class="rounded-xl w-full object-cover max-h-[420px]" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <div class="img-placeholder flex flex-col justify-center items-center text-center" style="display:none; min-height:320px;">🌸<p class="text-xs mt-2 text-gray-400">الرجاء رفع صورة من لوحة التحكم</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<section id="products-section" class="max-w-7xl mx-auto px-5 py-24 w-full">
+    <div class="text-center mb-16">
+        <h2 class="text-3xl font-black tracking-wide" style="color:#2c2420;">القطع المميزة الحالية</h2>
+        <div class="section-divider mt-4"></div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8" id="productsContainer"></div>
+</section>
+
+<!-- نافذة عرض تفاصيل المنتج للزبون -->
+<div id="productModal">
+    <div id="modalCard">
+        <div class="modal-img-pane"><img id="modalImage" src=""></div>
+        <div class="modal-body-pane">
+            <button class="modal-close" onclick="closeProductModal()">✕</button>
+            <h3 id="modalTitle" class="text-2xl font-black"></h3>
+            <div id="modalPrice" class="text-2xl font-black text-amber-700"></div>
+            <p id="modalDesc" class="text-sm text-gray-600 leading-relaxed border-t pt-3"></p>
+            <div>
+                <label class="form-label">المقاس</label>
+                <div id="modalSizes" class="flex gap-2 flex-wrap"></div>
+            </div>
+            <div>
+                <label class="form-label">اللون</label>
+                <div id="modalColors" class="flex gap-2 flex-wrap"></div>
+            </div>
+            <form id="orderForm" onsubmit="submitStoreOrder(event)" class="space-y-3 border-t pt-4">
+                <input type="text" id="custName" class="form-input" placeholder="الاسم الكامل" required>
+                <input type="tel" id="custPhone" class="form-input" placeholder="رقم الهاتف" required>
+                <select id="custLocation" class="form-input" required>
+                    <option value="">اختر منطقتك</option>
+                    <option value="القدس">القدس</option>
+                    <option value="الضفة">الضفة</option>
+                    <option value="الداخل">الداخل</option>
+                </select>
+                <button type="submit" class="btn-primary w-full text-center mt-2" style="border-radius:12px;">تأكيد الطلب الفوري</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedSize = ""; let selectedColor = "";
+    async function loadStoreData() {
+        const res = await fetch('/api/products');
+        const products = await res.json();
+        const container = document.getElementById("productsContainer");
+        container.innerHTML = products.map(p => `
+            <div class="product-card" onclick="openProductModal(${p.id})">
+                <div class="product-img-wrap"><img src="${p.image}"></div>
+                <div class="p-5 space-y-3">
+                    <h3 class="font-bold text-sm text-gray-800">${p.name}</h3>
+                    <div class="flex justify-between items-center pt-3 border-t"><span class="text-base font-black text-amber-800">${p.price} ₪</span><span class="product-badge">طلب فوري</span></div>
+                </div>
+            </div>
+        `).join('');
+    }
+    async function openProductModal(id) {
+        const res = await fetch('/api/products'); const products = await res.json();
+        const p = products.find(prod => prod.id === id); if(!p) return;
+        document.getElementById('modalImage').src = p.image;
+        document.getElementById('modalTitle').textContent = p.name;
+        document.getElementById('modalPrice').textContent = p.price + " ₪";
+        document.getElementById('modalDesc').textContent = p.desc;
+        document.getElementById('modalSizes').innerHTML = p.sizes.map(s => `<button type="button" class="opt-btn" onclick="selectOption('size', this, '${s}')">${s}</button>`).join('');
+        document.getElementById('modalColors').innerHTML = p.colors.map(c => `<button type="button" class="opt-btn" onclick="selectOption('color', this, '${c}')">${c}</button>`).join('');
+        document.getElementById('productModal').classList.add('open');
+    }
+    function closeProductModal() { document.getElementById('productModal').classList.remove('open'); }
+    function selectOption(type, element, value) {
+        element.parentElement.querySelectorAll('.opt-btn').forEach(btn => btn.classList.remove('selected'));
+        element.classList.add('selected');
+        if (type === 'size') selectedSize = value; else selectedColor = value;
+    }
+    async function submitStoreOrder(e) {
+        e.preventDefault();
+        if(!selectedSize || !selectedColor) { alert("الرجاء تحديد اللون والمقاس."); return; }
+        await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                product_name: document.getElementById('modalTitle').textContent,
+                size: selectedSize, color: selectedColor,
+                customer_name: document.getElementById('custName').value,
+                customer_phone: document.getElementById('custPhone').value,
+                customer_location: document.getElementById('custLocation').value
+            })
+        });
+        alert("🎉 تم إرسال طلبكِ الفوري بنجاح!"); closeProductModal();
+    }
+    document.addEventListener("DOMContentLoaded", loadStoreData);
+</script>
+</body>
+</html>
